@@ -1,12 +1,26 @@
 
-name: Build and Push Flask Docker Image
+name: Reusable Docker Image push workflow
 
 on:
-  push:
-    branches:
-      - main
+  workflow_call:
+    inputs:
+      image-name:
+        description: Docker hub image name
+        required: true
+        type: string
+      
+      image-tags:
+        description: Docker hub image tags
+        required: false
+        type: string
+        default: latest
+    
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: true
 
-  workflow_dispatch:
+      DOCKERHUB_TOKEN:
+        required: true
 
 jobs:
   build-and-push:
@@ -28,5 +42,4 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/flask-app:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/flask-app:${{ github.sha }}
+            ${{ inputs.image-name }}:${{ inputs.image-tags }}
